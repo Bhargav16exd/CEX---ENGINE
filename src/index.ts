@@ -13,8 +13,11 @@ connectRedis();
 pingMinIO();
 publishDirtyPrices();
 
-loadBackups().finally(()=>{
+loadBackups().then(()=>{
   startBackups();
+})
+.catch((err)=>{
+  console.log(err)
 })
 
 const ENGINE_REQUEST_QUEUE = `spot-engine-request-queue`;
