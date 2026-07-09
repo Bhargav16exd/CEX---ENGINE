@@ -77,6 +77,14 @@ export const loadBackups = async () =>{
 
   try {
 
+    const exists = await minIOClient.bucketExists(BUCKET_NAME);
+
+    if (!exists) {
+      console.log("MINIO ERROR : BUCKER NOT FOUND ", BUCKET_NAME);
+      await minIOClient.makeBucket(BUCKET_NAME, 'ap-south-1');
+      return
+    }
+
     await minIOClient.fGetObject(BUCKET_NAME, FILE_NAME, DOWNLOAD_LOCAL_STATE_FILE);
 
     const jsonStringBackupData = await fs.readFile(DOWNLOAD_LOCAL_STATE_FILE, {encoding:"utf-8"});
