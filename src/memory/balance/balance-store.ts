@@ -147,17 +147,22 @@ export const updateBalancesAndStockForBidOrder = (stockSymbol:string, takerId:st
 
 export const handle_INIT_USER_BALANCE_Request = (payload:any) => {
   
-  const { id } = payload;
+  const { id, balance, stocks } = payload;
   if( !id ) throw new Error("Invalid Input");
 
   BALANCE_STORE[id] = {
     balance:{
       "inr":{
-        total:0,
+        total:balance,
         locked:0
       }
     },
-    stock:{}
+    stock:{
+      "sol":{
+        total:stocks,
+        locked:0
+      }
+    }
   }
 
   return true
