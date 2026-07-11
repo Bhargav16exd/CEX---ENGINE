@@ -18,7 +18,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@bhargav16exdd/cex": "^1.0.1",
+    "@bhargav16exdd/cex": "^1.0.5",
     "dotenv": "^17.4.2",
     "minio": "^8.0.7",
     "redis": "^5.12.1"

@@ -67,6 +67,10 @@ function engineRequestHandler(request:EngineRequestType){
     if(messageType == EngineCommandEnum.CREATE_STOCK_ENTITY){
       return handleCreateOrderEntityRequest(request.payload as any)
     }
+
+    if(messageType == EngineCommandEnum.HEART_BEAT){
+      return { health:"ok" } 
+    }
 }
 
 export default engineRequestHandler;
