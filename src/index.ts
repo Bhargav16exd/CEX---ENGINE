@@ -2,23 +2,11 @@ import type { EngineRequestType, EngineResponseType } from "@bhargav16exdd/cex";
 import { connectRedis, publisher, subscriber } from "./queue/queue-client.js";
 import engineRequestHandler from "./request-handler/request-hanlder.js";
 import dotenv from "dotenv"
-import { pingMinIO } from "./backup-handler/minio-client.js";
-import { loadBackups, startBackups } from "./backup-handler/minio-uploader.js";
-import { publishDirtyPrices } from "./handlers/order/delta.handler.js";
+import { initServices } from "./init/init-services.js";
 
 dotenv.config()
 
-//connect redis
-connectRedis();
-pingMinIO();
-publishDirtyPrices();
-
-loadBackups().then(()=>{
-  startBackups();
-})
-.catch((err)=>{
-  console.log(err)
-})
+initServices();
 
 const ENGINE_REQUEST_QUEUE = `spot-engine-request-queue`;
 

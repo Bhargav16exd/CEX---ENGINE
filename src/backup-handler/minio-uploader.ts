@@ -6,6 +6,7 @@ import { loadOrderbook, ORDERBOOK_STORE, ORDERBOOK_STORE_INDEX } from "../memory
 import BALANCE_STORE, { loadBalances } from "../memory/balance/balance-store.js";
 import { ACTIVE_ORDERS_INDEX, loadOrders, ORDERS } from "../memory/orders/order.js";
 import dotenv from "dotenv"
+import { ENGINE_CONFIG, loadConfig } from "../memory/config/config.js";
 
 dotenv.config()
 
@@ -55,6 +56,7 @@ const writeStateIntoFile = async () => {
 
   try {
     const data = {
+      ENGINE_CONFIG, 
       ORDERBOOK_STORE,
       ORDERBOOK_STORE_INDEX,
       BALANCE_STORE,
@@ -74,7 +76,6 @@ const writeStateIntoFile = async () => {
 }
 
 export const loadBackups = async () =>{
-
   try {
 
     const exists = await minIOClient.bucketExists(BUCKET_NAME);
@@ -107,6 +108,7 @@ export const loadBackups = async () =>{
     loadBalances(parsedBackup.BALANCE_STORE);
     loadOrderbook(parsedBackup.ORDERBOOK_STORE, parsedBackup.ORDERBOOK_STORE_INDEX);
     loadOrders(parsedBackup.ORDERS, activeOrderIndex);
+    loadConfig(parsedBackup.ENGINE_CONFIG);
     
     await fs.unlink(DOWNLOAD_LOCAL_STATE_FILE);
 
