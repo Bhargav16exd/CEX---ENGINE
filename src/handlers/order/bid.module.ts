@@ -1,4 +1,4 @@
-import { incrementUpdateId, ORDERBOOK_STORE, ORDERBOOK_STORE_INDEX, pushOrderIdInMakerIds } from "../../memory/orderbook/orderbook-store.js";
+import { incrementUpdateId, ORDERBOOK_STORE, ORDERBOOK_STORE_INDEX, pushOrderIdInMakerIds, removePriceFromOrderbookIndex } from "../../memory/orderbook/orderbook-store.js";
 import BALANCE_STORE, { readBalanceStoreUserLockedBalance, readBalanceStoreUserTotalBalance, readBalanceStoreUserTotalStocks, updateBalancesAndStockForBidOrder, updateBalanceStoreUserLockedBalance, updateBalanceStoreUserTotalBalance, updateBalanceStoreUserTotalStocks } from "../../memory/balance/balance-store.js";
 import type { OrderBodyType } from "./ask.module.js";
 import { AdapterEntityType, AdapterMessageType, OrderType, type SideSpot } from "@bhargav16exdd/cex";
@@ -166,6 +166,7 @@ const handlePriceAvailableForOrderTypeLimit = (userId:string, stockSymbol:string
 
       //delete maker entry
 			delete ORDERBOOK_STORE[stockSymbol].ask[price];
+      removePriceFromOrderbookIndex(stockSymbol, price, "ask");
 
       count++;
       pushDirtyPrices(stockSymbol, price);
@@ -204,6 +205,7 @@ const handlePriceAvailableForOrderTypeLimit = (userId:string, stockSymbol:string
 		//delete ask entry from order book
     incrementUpdateId(stockSymbol)
 		delete ORDERBOOK_STORE[stockSymbol].ask[price];
+    removePriceFromOrderbookIndex(stockSymbol, price, "ask");
 
 		//add bid entry to the order book
 		//partial fullfillment of bid order --> implies requested stock amount > available ask
@@ -245,11 +247,6 @@ const handlePriceAvailableForOrderTypeLimit = (userId:string, stockSymbol:string
 	if(userPrice > ORDERBOOK_STORE_INDEX[stockSymbol]?.ask[0]!){
 		updateBalanceStoreUserLockedBalance(userId, (readBalanceStoreUserLockedBalance(userId) - (orderTotalCost - totalCostSpent)));
 	}
-
-	while(count > 0){
-		ORDERBOOK_STORE_INDEX[stockSymbol].ask.shift();
-		count--;
-  }
 
   return {
     totalQuantity:quantity,

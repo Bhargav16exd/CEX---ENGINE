@@ -1,4 +1,4 @@
-import { addPriceToOrderBookIndex, incrementUpdateId, ORDERBOOK_STORE, ORDERBOOK_STORE_INDEX, pushOrderIdInMakerIds } from "../../memory/orderbook/orderbook-store.js"
+import { addPriceToOrderBookIndex, incrementUpdateId, ORDERBOOK_STORE, ORDERBOOK_STORE_INDEX, pushOrderIdInMakerIds, removePriceFromOrderbookIndex } from "../../memory/orderbook/orderbook-store.js"
 import BALANCE_STORE, { readBalanceStoreUserLockedStocks, readBalanceStoreUserTotalBalance, readBalanceStoreUserTotalStocks, updateBalancesAndStockForAskOrder, updateBalanceStoreUserLockedStocks } from "../../memory/balance/balance-store.js";
 import { AdapterEntityType, AdapterMessageType, OrderType, type SideSpot } from "@bhargav16exdd/cex";
 import { actionCreateAsk, identifyOrderStatus, settleOrders } from "./utils.js";
@@ -184,6 +184,7 @@ const handlePriceAvailableForOrder = (userId:string, stockSymbol:string, side:st
       
       //add entry in db for fills
 			delete ORDERBOOK_STORE[stockSymbol].bid[price];
+      removePriceFromOrderbookIndex(stockSymbol, price, "bid");
 	
       pushDirtyPrices(stockSymbol, price);
 			count++;
@@ -226,7 +227,7 @@ const handlePriceAvailableForOrder = (userId:string, stockSymbol:string, side:st
 		//delete bid entry from order book 
     incrementUpdateId(stockSymbol);
 		delete ORDERBOOK_STORE[stockSymbol].bid[price]
-
+    removePriceFromOrderbookIndex(stockSymbol, price, "bid");
 
 		if(price == userPrice){
 			//add ask entry to the order book
@@ -242,11 +243,6 @@ const handlePriceAvailableForOrder = (userId:string, stockSymbol:string, side:st
 
     pushDirtyPrices(stockSymbol, price);
 		count++;
-	}
-
-	while(count > 0){
-		ORDERBOOK_STORE_INDEX[stockSymbol].bid.pop();
-		count--;
 	}
 
   const order = ORDERS[orderId]!
