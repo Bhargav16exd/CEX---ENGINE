@@ -114,7 +114,8 @@ export const settleOrders = (makerIds:Record<string, Array<string>>, takerId:str
             quantity:availableQty,
             symbol:order?.symbol,
             market:MarketType.spot,
-            price:order?.price
+            price:order?.price,
+            createdAt: new Date().toISOString()
           }
         })
 
@@ -159,7 +160,8 @@ export const settleOrders = (makerIds:Record<string, Array<string>>, takerId:str
             quantity:(quantity - filledQuantity),
             symbol:order?.symbol,
             market:MarketType.spot,
-            price:order?.price
+            price:order?.price,
+            createdAt: new Date().toISOString()
           }
         })
 
